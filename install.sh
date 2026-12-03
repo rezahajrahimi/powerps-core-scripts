@@ -282,10 +282,9 @@ ensure_laravel_env_file() {
 APP_NAME=Laravel
 APP_ENV=production
 APP_KEY=
-APP_DEBUG=true
+APP_DEBUG=false
 APP_URL=
 FRONT_URL=
-LICENSE_CHECK_URL=http://127.0.0.1
 LOG_CHANNEL=stack
 LOG_LEVEL=debug
 DB_CONNECTION=mysql
@@ -378,7 +377,7 @@ setup_laravel_env() {
  set_env_value APP_NAME "Laravel"
  set_env_value APP_ENV "production"
  grep -q '^APP_KEY=.\+' "${LARAVEL_ENV_FILE}" || set_env_value APP_KEY ""
- set_env_value APP_DEBUG "true"
+ set_env_value APP_DEBUG "false"
  set_env_value APP_URL "https://${LARAVEL_SUBDOMAIN}"
  set_env_value FRONT_URL "https://${HTML5_SUBDOMAIN}"
  set_env_value DB_CONNECTION "mysql"
@@ -569,7 +568,7 @@ cleanup_legacy_phpbolt_config() {
 # ---------------------------------------------------------------------------
 update_laravel_repo() {
  local backup_dir="/tmp/powerps-core-update-$(date +%Y%m%d%H%M%S)"
- log_info "Updating powerps-core (git)..."
+  log_info "Updating telegram-vpn-seller-bot-v2 (git)..."
  mkdir -p "${backup_dir}"
  [ -f "${APP_DIR}/.env" ] && cp "${APP_DIR}/.env" "${backup_dir}/.env"
  [ -d "${APP_DIR}/public/images/qrcodes" ] && cp -a "${APP_DIR}/public/images/qrcodes" "${backup_dir}/" || true
@@ -595,9 +594,9 @@ sync_laravel_repo() {
  if [ -d "${APP_DIR}/.git" ]; then
   update_laravel_repo
  else
-  log_info "Cloning powerps-core..."
-  run_with_retry "git clone https://github.com/rezahajrahimi/powerps-core ${APP_DIR}" 3 5 \
-   || die "Failed to clone powerps-core."
+  log_info "Cloning telegram-vpn-seller-bot-v2 (open-source core)..."
+  run_with_retry "git clone https://github.com/rezahajrahimi/telegram-vpn-seller-bot-v2 ${APP_DIR}" 3 5 \
+   || die "Failed to clone telegram-vpn-seller-bot-v2."
  fi
  cd "${APP_DIR}"
 }
@@ -614,9 +613,9 @@ sync_webapp_repo() {
   git fetch origin main
   git reset --hard origin/main
  else
-  log_info "Cloning powerps-webapp..."
+  log_info "Cloning powerps-webapp (Flutter web build)..."
   run_with_retry "git clone https://github.com/rezahajrahimi/powerps-webapp ${WEBAPP_DIR}" 3 5 \
-   || die "Failed to clone powerps-webapp."
+   || die "Failed to clone powerps-webapp. Build from power_ps_front_3 if needed."
  fi
 
  mkdir -p "${WEBAPP_DIR}/assets"
