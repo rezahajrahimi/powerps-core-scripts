@@ -568,6 +568,7 @@ cleanup_legacy_phpbolt_config() {
 # ---------------------------------------------------------------------------
 update_laravel_repo() {
  local backup_dir="/tmp/powerps-core-update-$(date +%Y%m%d%H%M%S)"
+ local current_url=""
   log_info "Updating telegram-vpn-seller-bot-v2 (git)..."
  mkdir -p "${backup_dir}"
  [ -f "${APP_DIR}/.env" ] && cp "${APP_DIR}/.env" "${backup_dir}/.env"
@@ -575,6 +576,11 @@ update_laravel_repo() {
  [ -d "${APP_DIR}/public/images/transaction_images" ] && cp -a "${APP_DIR}/public/images/transaction_images" "${backup_dir}/" || true
 
  cd "${APP_DIR}"
+ current_url="$(git remote get-url origin 2>/dev/null || true)"
+ if [[ "${current_url}" == *"powerps-core"* ]]; then
+  log_warn "Switching origin from powerps-core to telegram-vpn-seller-bot-v2..."
+  git remote set-url origin "https://github.com/rezahajrahimi/telegram-vpn-seller-bot-v2.git"
+ fi
  GIT_TERMINAL_PROMPT=0 git fetch origin main
  git reset --hard origin/main
 
@@ -1145,7 +1151,13 @@ run_selftests() {
 
  local script_dir core_dir
  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
- core_dir="${POWERPS_CORE_DIR:-${script_dir}/../powerps-core}"
+ if [ -n "${POWERPS_CORE_DIR:-}" ]; then
+  core_dir="${POWERPS_CORE_DIR}"
+ elif [ -f "${script_dir}/../telegram-vpn-seller-bot-v2/composer.json" ]; then
+  core_dir="${script_dir}/../telegram-vpn-seller-bot-v2"
+ else
+  core_dir="${script_dir}/../powerps-core"
+ fi
 
  if [ -f "${core_dir}/composer.json" ]; then
   cp "${core_dir}/composer.json" "${tmpdir}/composer.json"
